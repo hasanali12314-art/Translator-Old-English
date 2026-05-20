@@ -86,8 +86,6 @@ const siteNavSchema = {
   })),
 };
 
-const criticalCss = `:root{--bg:#F4F6FB;--card:#fff;--purple:#6C3AED;--ink:#111827;--ink2:#374151;--muted:#6B7280;--border:#E8EAF0;--header-h:58px;--shadow-card:0 8px 32px rgba(15,23,42,.06),0 0 0 1px #E8EAF0;--gold:#6C3AED;--gold-lt:#5521C6;--purple-dark:#5521C6;--bg2:#fff;--border-lt:#D4D7E0;--fs-body:16px;--fs-textarea:18px;--fs-label:14px;--lh-base:1.75}*,::before,::after{box-sizing:border-box;margin:0;padding:0}html{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}body{min-height:100vh;line-height:var(--lh-base)}.site-header{position:sticky;top:0;z-index:300;background:#fff;border-bottom:1px solid var(--border);min-height:var(--header-h)}.header-inner{max-width:1400px;margin:0 auto;padding:0 20px;display:flex;align-items:center;min-height:var(--header-h)}.container{max-width:1080px;margin:0 auto;padding:0 24px}main{max-width:1080px;margin:0 auto}.page-home{background:var(--bg)}.hero-section{text-align:center;padding:40px 20px 32px}.hero-section h1{font-size:clamp(1.75rem,4vw,2.25rem);font-weight:600}.tool-card,.tool-area{background:var(--card);border:1px solid var(--border-lt);border-radius:14px;padding:28px;box-shadow:var(--shadow-card)}#input-text,#output-text{width:100%;font-size:var(--fs-textarea);line-height:var(--lh-base);border:none;background:var(--bg2)}.trans-top{padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between}.btn-translate{background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:none;border-radius:8px;padding:12px 24px;font-weight:600}`;
-
 const orgLayoutSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -114,7 +112,6 @@ const orgLayoutSchema = {
   <meta name="robots" content={robotsContent} />
   <meta name="googlebot" content={robotsContent} />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  {!isHome && <style is:inline set:html={criticalCss} />}
   <!-- Open Graph (property + name for broad crawler support) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={SITE_NAME} />

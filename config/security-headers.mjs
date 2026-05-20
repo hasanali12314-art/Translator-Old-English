@@ -41,5 +41,7 @@ export const CACHE_PATHS = [
   '/tool-modes.js',
   '/tool-page.js',
   '/home-locale.js',
+  '/sentence-case.js',
+  '/speech-input.js',
   '/fonts/*',
 ];

@@ -21,6 +21,12 @@
   <FilesMatch "home-locale.js">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
+  <FilesMatch "sentence-case.js">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "speech-input.js">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
   <FilesMatch "fonts/.*">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>

@@ -52,17 +52,24 @@ function writeVercelJson() {
 function writeNetlifyToml() {
   const tomlPath = path.join(root, 'netlify.toml');
   let toml = fs.readFileSync(tomlPath, 'utf8');
-  const headerLinesToml = SECURITY_HEADERS.map(
-    ({ key, value }) => `    ${key} = "${value.replace(/"/g, '\\"')}"`
-  ).join('\n');
-  const newBlock = `[[headers]]\n  for = "/*"\n${headerLinesToml}\n`;
+  const base = toml.includes('[[headers]]')
+    ? toml.split('[[headers]]')[0].trimEnd()
+    : toml.trimEnd();
 
-  if (toml.includes('[[headers]]')) {
-    toml = toml.replace(/\[\[headers\]\][\s\S]*?(?=\n\[|\n#|\n$|$)/m, newBlock.trim() + '\n\n');
-  } else {
-    toml = toml.trim() + '\n\n' + newBlock;
-  }
-  fs.writeFileSync(tomlPath, toml);
+  const esc = (v) => v.replace(/"/g, '\\"');
+  const securityBlock = [
+    '[[headers]]',
+    '  for = "/*"',
+    ...SECURITY_HEADERS.map(({ key, value }) => `  ${key} = "${esc(value)}"`),
+  ].join('\n');
+
+  const cacheBlocks = CACHE_PATHS.map((pattern) => [
+    '[[headers]]',
+    `  for = "${pattern}"`,
+    ...CACHE_HEADERS.map(({ key, value }) => `  ${key} = "${esc(value)}"`),
+  ].join('\n'));
+
+  fs.writeFileSync(tomlPath, `${base}\n\n${securityBlock}\n\n${cacheBlocks.join('\n\n')}\n`);
 }
 
 function writeHtaccess() {

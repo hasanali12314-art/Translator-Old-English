@@ -1,5 +1,5 @@
 /**
- * Preload stylesheets (blocking load) to reduce render delay without CLS from async CSS.
+ * Preload + blocking stylesheet (stable CLS on mobile and desktop).
  * Run after astro build: node scripts/async-css.mjs
  */
 import fs from 'fs';
