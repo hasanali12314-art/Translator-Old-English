@@ -5,34 +5,57 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { CONTENT_SECURITY_POLICY, SECURITY_HEADERS } from '../config/security-headers.mjs';
+import {
+  CONTENT_SECURITY_POLICY,
+  SECURITY_HEADERS,
+  CACHE_HEADERS,
+  CACHE_PATHS,
+} from '../config/security-headers.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+function headerLines(headers) {
+  return headers.map(({ key, value }) => `  ${key}: ${value}`);
+}
+
 function writeNetlifyHeaders() {
   const lines = ['# Auto-generated — node scripts/sync-security-headers.mjs', '/*'];
-  for (const { key, value } of SECURITY_HEADERS) {
-    lines.push(`  ${key}: ${value}`);
+  lines.push(...headerLines(SECURITY_HEADERS));
+  for (const pattern of CACHE_PATHS) {
+    lines.push('', pattern);
+    lines.push(...headerLines(CACHE_HEADERS));
   }
   fs.writeFileSync(path.join(root, 'public/_headers'), lines.join('\n') + '\n');
+}
+
+function vercelSource(pattern) {
+  if (pattern === '/_astro/*') return '/_astro/(.*)';
+  if (pattern === '/fonts/*') return '/fonts/(.*)';
+  return pattern;
 }
 
 function writeVercelJson() {
   const vercelPath = path.join(root, 'vercel.json');
   const vercel = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
-  const headerList = SECURITY_HEADERS.map(({ key, value }) => ({ key, value }));
-  vercel.headers = [{ source: '/(.*)', headers: headerList }];
+  const securityHeaderList = SECURITY_HEADERS.map(({ key, value }) => ({ key, value }));
+  const cacheHeaderList = CACHE_HEADERS.map(({ key, value }) => ({ key, value }));
+  vercel.headers = [
+    { source: '/(.*)', headers: securityHeaderList },
+    ...CACHE_PATHS.map((pattern) => ({
+      source: vercelSource(pattern),
+      headers: cacheHeaderList,
+    })),
+  ];
   fs.writeFileSync(vercelPath, JSON.stringify(vercel, null, 2) + '\n');
 }
 
 function writeNetlifyToml() {
   const tomlPath = path.join(root, 'netlify.toml');
   let toml = fs.readFileSync(tomlPath, 'utf8');
-  const blockStart = '[[headers]]\n  for = "/*"\n';
-  const headerLines = SECURITY_HEADERS.map(
+  const headerLinesToml = SECURITY_HEADERS.map(
     ({ key, value }) => `    ${key} = "${value.replace(/"/g, '\\"')}"`
   ).join('\n');
-  const newBlock = `[[headers]]\n  for = "/*"\n${headerLines}\n`;
+  const newBlock = `[[headers]]\n  for = "/*"\n${headerLinesToml}\n`;
 
   if (toml.includes('[[headers]]')) {
     toml = toml.replace(/\[\[headers\]\][\s\S]*?(?=\n\[|\n#|\n$|$)/m, newBlock.trim() + '\n\n');
@@ -52,6 +75,16 @@ function writeHtaccess() {
     ...SECURITY_HEADERS.map(
       ({ key, value }) => `  Header always set ${key} "${value.replace(/"/g, '\\"')}"`
     ),
+    ...CACHE_PATHS.flatMap((pattern) => {
+      const apachePattern = pattern.replace('*', '.*');
+      return [
+        `  <FilesMatch "${apachePattern.replace(/^\//, '')}">`,
+        ...CACHE_HEADERS.map(
+          ({ key, value }) => `    Header set ${key} "${value.replace(/"/g, '\\"')}"`
+        ),
+        '  </FilesMatch>',
+      ];
+    }),
     '</IfModule>',
     '',
   ].join('\n');

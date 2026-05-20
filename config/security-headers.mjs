@@ -19,6 +19,10 @@ export const CONTENT_SECURITY_POLICY = [
   "manifest-src 'self'",
 ].join('; ');
 
+export const CACHE_HEADERS = [
+  { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+];
+
 export const SECURITY_HEADERS = [
   { key: 'Content-Security-Policy', value: CONTENT_SECURITY_POLICY },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -29,4 +33,13 @@ export const SECURITY_HEADERS = [
     value: 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()',
   },
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
+];
+
+export const CACHE_PATHS = [
+  '/_astro/*',
+  '/translator.js',
+  '/tool-modes.js',
+  '/tool-page.js',
+  '/home-locale.js',
+  '/fonts/*',
 ];

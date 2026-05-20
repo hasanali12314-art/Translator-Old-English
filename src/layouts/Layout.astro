@@ -86,6 +86,8 @@ const siteNavSchema = {
   })),
 };
 
+const criticalCss = `:root{--bg:#F4F6FB;--card:#fff;--purple:#6C3AED;--ink:#111827;--ink2:#374151;--muted:#6B7280;--border:#E8EAF0;--header-h:58px}*,::before,::after{box-sizing:border-box;margin:0;padding:0}html{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}body{min-height:100vh;line-height:1.75}.site-header{position:sticky;top:0;z-index:300;background:var(--card);border-bottom:1px solid var(--border);height:var(--header-h)}.container{max-width:1080px;margin:0 auto;padding:0 24px}main{max-width:1080px;margin:0 auto}.tool-card{background:var(--card);border-radius:14px;border:1px solid var(--border)}`;
+
 const orgLayoutSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -111,8 +113,8 @@ const orgLayoutSchema = {
   <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
   <meta name="robots" content={robotsContent} />
   <meta name="googlebot" content={robotsContent} />
-  <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <style is:inline set:html={criticalCss} />
   <!-- Open Graph (property + name for broad crawler support) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={SITE_NAME} />
@@ -430,12 +432,12 @@ const orgLayoutSchema = {
     backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   }
 </script>
-<script src={`${import.meta.env.BASE_URL}sentence-case.js`} defer></script>
-<script src={`${import.meta.env.BASE_URL}translator.js`} defer></script>
-<script src={`${import.meta.env.BASE_URL}speech-input.js`} defer></script>
+<script src="/sentence-case.js" defer></script>
+<script src="/translator.js" defer></script>
+<script src="/speech-input.js" defer></script>
 {isHome && (
   <script is:inline>
-    {`(function(){function l(){var s=document.createElement('script');s.src='${import.meta.env.BASE_URL}home-locale.js';s.defer=true;document.body.appendChild(s)};'requestIdleCallback'in window?requestIdleCallback(l,{timeout:2500}):window.addEventListener('load',l,{once:true})})();`}
+    {`(function(){function l(){var s=document.createElement('script');s.src='/home-locale.js';s.defer=true;document.body.appendChild(s)};'requestIdleCallback'in window?requestIdleCallback(l,{timeout:2500}):window.addEventListener('load',l,{once:true})})();`}
   </script>
 )}
 </body>

@@ -40,9 +40,6 @@ function check(file, html) {
   if (!html.includes('name="robots"')) {
     errors.push(`${rel}: missing robots meta`);
   }
-  if (!html.includes('http-equiv="X-Frame-Options"')) {
-    errors.push(`${rel}: missing X-Frame-Options meta`);
-  }
   if (!html.includes('name="referrer"')) {
     errors.push(`${rel}: missing referrer meta`);
   }
