@@ -101,9 +101,6 @@ const orgLayoutSchema = {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
   <meta name="description" content={description} />
@@ -151,23 +148,6 @@ const orgLayoutSchema = {
   <meta name="twitter:image:alt" content={`${SITE_NAME} — ${ogTitle}`} />
   <link rel="image_src" href={ogImageUrl} />
   <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} Blog RSS`} href={`${SITE_URL}/rss.xml`} />
-  <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
-  <script type="application/ld+json" set:html={JSON.stringify(siteNavSchema)} />
-  <script type="application/ld+json" set:html={JSON.stringify(orgLayoutSchema)} />
-  <link
-    rel="preload"
-    href="/fonts/cinzel-600.ttf"
-    as="font"
-    type="font/ttf"
-    crossorigin
-  />
-  <link
-    rel="preload"
-    href="/fonts/im-fell-english-italic.ttf"
-    as="font"
-    type="font/ttf"
-    crossorigin
-  />
   <slot name="head" />
 </head>
 <body class:list={[{ 'is-home': isHome }]}>
@@ -343,6 +323,11 @@ const orgLayoutSchema = {
 
 <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top" title="Back to top">↑</button>
 
+<script type="application/ld+json" set:html={JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [websiteSchema, siteNavSchema, orgLayoutSchema],
+})} />
+
 <script>
   /* No theme override needed — using default purple palette */
 
@@ -355,14 +340,6 @@ const orgLayoutSchema = {
       window.scrollTo(0, 0);
     };
     scrollHomeTop();
-    document.addEventListener('DOMContentLoaded', scrollHomeTop);
-    requestAnimationFrame(() => {
-      scrollHomeTop();
-      requestAnimationFrame(scrollHomeTop);
-    });
-    window.addEventListener('load', scrollHomeTop);
-    setTimeout(scrollHomeTop, 150);
-    setTimeout(scrollHomeTop, 400);
     window.addEventListener('pageshow', (e) => { if (e.persisted) scrollHomeTop(); });
   }
 
@@ -456,6 +433,10 @@ const orgLayoutSchema = {
 <script src={`${import.meta.env.BASE_URL}sentence-case.js`} defer></script>
 <script src={`${import.meta.env.BASE_URL}translator.js`} defer></script>
 <script src={`${import.meta.env.BASE_URL}speech-input.js`} defer></script>
-{isHome && <script src={`${import.meta.env.BASE_URL}home-locale.js`} defer></script>}
+{isHome && (
+  <script is:inline>
+    {`(function(){function l(){var s=document.createElement('script');s.src='${import.meta.env.BASE_URL}home-locale.js';s.defer=true;document.body.appendChild(s)};'requestIdleCallback'in window?requestIdleCallback(l,{timeout:2500}):window.addEventListener('load',l,{once:true})})();`}
+  </script>
+)}
 </body>
 </html>

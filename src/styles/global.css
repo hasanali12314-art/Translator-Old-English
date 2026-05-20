@@ -1,47 +1,5 @@
 /* Translator Old English — modern purple precision toolkit theme */
-/* Inter = UI font | clean SaaS-style brand */
-@font-face {
-  font-family: CinzelFont;
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/cinzel-400.ttf') format('truetype');
-}
-@font-face {
-  font-family: CinzelFont;
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/cinzel-500.ttf') format('truetype');
-}
-@font-face {
-  font-family: CinzelFont;
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/cinzel-600.ttf') format('truetype');
-}
-@font-face {
-  font-family: CinzelFont;
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/cinzel-700.ttf') format('truetype');
-}
-@font-face {
-  font-family: IMFellEnglish;
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/im-fell-english-regular.ttf') format('truetype');
-}
-@font-face {
-  font-family: IMFellEnglish;
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/im-fell-english-italic.ttf') format('truetype');
-}
+/* System UI fonts only — no render-blocking webfont downloads */
 
 :root {
   /* ── Core Palette ─────────────────────────────── */
@@ -77,8 +35,8 @@
   --shadow: rgba(15, 23, 42, 0.06);
   --shadow-gold: rgba(108, 58, 237, 0.20);
   /* ── Typography ──────────────────────────────── */
-  --font-display: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-script: IMFellEnglish, Georgia, serif;
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-script: Georgia, 'Times New Roman', serif;
   --font-body: var(--font-display);
   --font-footer: Georgia, 'Times New Roman', serif;
   /* legacy aliases */
@@ -983,6 +941,12 @@ main { max-width: 1080px; margin: 0 auto; }
   background: linear-gradient(90deg, transparent, var(--purple-light), transparent);
 }
 
+/* Below-fold sections: skip layout/paint until near viewport (faster LCP on mobile) */
+.page-home .page-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+
 /* Hero */
 .hero-section {
   padding: 48px 0 40px; text-align: center;
@@ -1068,7 +1032,7 @@ main { max-width: 1080px; margin: 0 auto; }
 .select option, select option {
   background: var(--card);
   color: var(--ink2);
-  font-family: CinzelFont, Georgia, serif;
+  font-family: var(--font-display);
 }
 
 .advanced-toggle, .adv-btn {
