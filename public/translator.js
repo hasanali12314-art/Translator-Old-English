@@ -115,11 +115,14 @@
     if (!translated || translated === '-') {
       throw new Error('No translation returned. Try shorter text or a different language.');
     }
-    if (String(translated).includes('INVALID TARGET LANGUAGE')) {
-      throw new Error('Language not supported by the free API.');
-    }
-    if (String(translated).includes('MYMEMORY WARNING')) {
-      throw new Error('Translation quota exceeded. Please try again later.');
+    const t = String(translated);
+    if (
+      t.includes('INVALID TARGET LANGUAGE') ||
+      t.includes('MYMEMORY WARNING') ||
+      t.includes('PLEASE SELECT TWO DISTINCT') ||
+      t.includes('QUERY LENGTH LIMIT')
+    ) {
+      throw new Error('Translation service could not process this text. Try shorter input.');
     }
     return translated;
   }
@@ -133,40 +136,207 @@
     return out.join(' ');
   }
 
-  const PRONOUN = [
-    [/\byou\b/gi, 'thee'], [/\byour\b/gi, 'thy'], [/\byours\b/gi, 'thine'],
-    [/\bare\b/gi, 'art'], [/\bdo\b/gi, 'dost'], [/\bdoes\b/gi, 'doth'],
-    [/\bhave\b/gi, 'hast'], [/\bhas\b/gi, 'hath'], [/\bwill\b/gi, 'shalt'],
-    [/\bshall\b/gi, 'shalt'], [/\bwas\b/gi, 'wast'], [/\bwere\b/gi, 'wert'],
-    [/\bmy\b/gi, 'mine'],
-  ];
-  const MIDDLE = [
-    [/\bthe\b/gi, 'ye'], [/\bof\b/gi, 'o'], [/\bto\b/gi, 'unto'],
-    [/\bfrom\b/gi, 'fro'], [/\bwith\b/gi, 'withal'],
-    [/\bking\b/gi, 'cyning'], [/\bwarrior\b/gi, 'cempa'], [/\bsea\b/gi, 'sæ'],
-    [/\bbrave\b/gi, 'beald'], [/\bstrong\b/gi, 'strang'],
-  ];
-  const ANCIENT = [
-    [/\bhello\b/gi, 'Wes þū hāl'], [/\bthank you\b/gi, 'Ic þancie þē'],
-    [/\bking\b/gi, 'cyning'], [/\bglory\b/gi, 'þrym'], [/\blisten\b/gi, 'Hwæt'],
-  ];
-
   function applyRules(text, rules) {
     let o = text;
     for (let i = 0; i < rules.length; i++) o = o.replace(rules[i][0], rules[i][1]);
     return o;
   }
 
+  function escapeRegExp(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function expandContractions(text) {
+    return text
+      .replace(/\bcan't\b/gi, 'cannot')
+      .replace(/\bwon't\b/gi, 'will not')
+      .replace(/\bshan't\b/gi, 'shall not')
+      .replace(/\bn't\b/gi, ' not')
+      .replace(/\bi'm\b/gi, 'I am')
+      .replace(/\byou're\b/gi, 'you are')
+      .replace(/\bwe're\b/gi, 'we are')
+      .replace(/\bthey're\b/gi, 'they are')
+      .replace(/\bit's\b/gi, 'it is')
+      .replace(/\bthat's\b/gi, 'that is')
+      .replace(/\bwhat's\b/gi, 'what is')
+      .replace(/\bwho's\b/gi, 'who is')
+      .replace(/\bi've\b/gi, 'I have')
+      .replace(/\byou've\b/gi, 'you have')
+      .replace(/\bi'll\b/gi, 'I will')
+      .replace(/\byou'll\b/gi, 'you will')
+      .replace(/\bi'd\b/gi, 'I would')
+      .replace(/\byou'd\b/gi, 'you would');
+  }
+
+  const PHRASE_TO_ARCHAIC = [
+    [/i do not understand what you(?:'re| are) saying/gi, 'I comprehend not thy words, good fellow'],
+    [/i don't understand what you(?:'re| are) saying/gi, 'I comprehend not thy words, good fellow'],
+    [/thank you(?: very much)?(?: for your help)?/gi, 'I thank thee most heartily for thy aid'],
+    [/how are you(?: today)?/gi, 'how farest thou this day'],
+    [/hello[,!]?\s*how are you/gi, 'Hail, how farest thou'],
+    [/good (?:morning|evening|night)/gi, 'good morrow'],
+    [/goodbye|farewell/gi, 'Fare thee well'],
+    [/see you later/gi, 'Until we meet again'],
+    [/my lord|my lady/gi, 'mine liege'],
+    [/very much/gi, 'most heartily'],
+    [/because/gi, 'for that'],
+    [/before/gi, 'ere'],
+    [/between/gi, 'betwixt'],
+    [/through/gi, 'throughout'],
+    [/until/gi, 'until'],
+    [/hello|hi\b/gi, 'Hail'],
+    [/yes\b/gi, 'Aye'],
+    [/\bno\b/gi, 'Nay'],
+  ];
+
+  const PHRASE_TO_MODERN = [
+    [/I comprehend not thy words, good fellow/gi, "I don't understand what you're saying"],
+    [/I thank thee most heartily for thy aid/gi, 'Thank you for your help'],
+    [/Hail, how farest thou this day/gi, 'Hello, how are you today?'],
+    [/how farest thou(?: this day)?/gi, 'how are you'],
+    [/Fare thee well/gi, 'Goodbye'],
+    [/good morrow/gi, 'good morning'],
+    [/most heartily/gi, 'very much'],
+    [/\bfor that\b/gi, 'because'],
+    [/\bere\b/gi, 'before'],
+    [/\bbetwixt\b/gi, 'between'],
+    [/\bHail\b/gi, 'Hello'],
+    [/\bAye\b/gi, 'Yes'],
+    [/\bNay\b/gi, 'No'],
+    [/Ic þancie þē/gi, 'Thank you'],
+    [/Wes þū hāl/gi, 'Hello'],
+  ];
+
+  const VOCAB_EARLY = {
+    friend: 'good fellow', fellow: 'good fellow', man: 'fellow', woman: 'lady',
+    speak: 'speak', said: 'spake', say: 'say', think: 'trow', know: 'wit',
+    truly: 'verily', perhaps: 'perchance', maybe: 'perchance', very: 'full',
+    also: 'eke', always: 'ever', never: 'ne\'er', again: 'anon', now: 'anon',
+    here: 'hither', there: 'thither', where: 'whither', why: 'wherefore',
+    enemy: 'foe', battle: 'fray', sword: 'blade', king: 'liege', queen: 'liege lady',
+    beautiful: 'fair', ugly: 'ill-favoured', happy: 'glad', sad: 'woebegone',
+    help: 'aid', need: 'have need of', want: 'would fain', love: 'love',
+    night: 'eve', day: 'day', world: 'world', life: 'life', death: 'death',
+    god: 'God', lord: 'lord', lady: 'lady', sir: 'sir', madam: 'madam',
+  };
+
+  const VOCAB_MIDDLE = {
+    the: 'ye', of: 'o', to: 'unto', from: 'fro', with: 'withal', that: 'that',
+    this: 'this', king: 'kyng', knight: 'knyght', church: 'chirche', through: 'thurgh',
+    though: 'thogh', daughter: 'doghter', enough: 'ynogh', people: 'peple',
+  };
+
+  const VOCAB_ANCIENT = {
+    king: 'cyning', warrior: 'cempa', sea: 'sæ', glory: 'þrym', battle: 'guð',
+    brave: 'beald', strong: 'strang', listen: 'gehyran', heard: 'gefrunon',
+  };
+
+  const PRONOUN_RULES = [
+    [/\byou\b/gi, 'thou'], [/\byour\b/gi, 'thy'], [/\byours\b/gi, 'thine'],
+    [/\bare\b/gi, 'art'], [/\bdo\b/gi, 'dost'], [/\bdoes\b/gi, 'doth'],
+    [/\bdid\b/gi, 'didst'], [/\bhave\b/gi, 'hast'], [/\bhas\b/gi, 'hath'],
+    [/\bwill\b/gi, 'shalt'], [/\bshall\b/gi, 'shalt'], [/\bwas\b/gi, 'wast'],
+    [/\bwere\b/gi, 'wert'], [/\bcan\b/gi, 'canst'], [/\bcould\b/gi, 'couldst'],
+    [/\bmay\b/gi, 'mayest'], [/\bmight\b/gi, 'might'], [/\bmust\b/gi, 'must'],
+    [/\bam\b/gi, 'am'], [/\bis\b/gi, 'is'], [/\bmy\b/gi, 'mine'],
+    [/\bme\b/gi, 'me'], [/\bwe\b/gi, 'we'], [/\bthey\b/gi, 'they'],
+  ];
+
+  const MODERNIZE_RULES = [
+    [/\bthou\b/gi, 'you'], [/\bthee\b/gi, 'you'], [/\bthy\b/gi, 'your'], [/\bthine\b/gi, 'yours'],
+    [/\bart\b/gi, 'are'], [/\bdost\b/gi, 'do'], [/\bdoth\b/gi, 'does'], [/\bdidst\b/gi, 'did'],
+    [/\bhast\b/gi, 'have'], [/\bhath\b/gi, 'has'], [/\bshalt\b/gi, 'will'],
+    [/\bwast\b/gi, 'was'], [/\bwert\b/gi, 'were'], [/\bcanst\b/gi, 'can'],
+    [/\bcouldst\b/gi, 'could'], [/\bmine\b/gi, 'my'], [/\bunto\b/gi, 'to'],
+    [/\bwithal\b/gi, 'with'], [/\bfro\b/gi, 'from'], [/\bperchance\b/gi, 'perhaps'],
+    [/\bverily\b/gi, 'truly'], [/\bwherefore\b/gi, 'why'], [/\bhither\b/gi, 'here'],
+    [/\bthither\b/gi, 'there'], [/\bwhither\b/gi, 'where'], [/\banon\b/gi, 'soon'],
+    [/\bne'er\b/gi, 'never'], [/\beke\b/gi, 'also'], [/\bfoe\b/gi, 'enemy'],
+    [/\bfarest\b/gi, 'are'], [/\bcomprehend\b/gi, 'understand'],
+  ];
+
+  function replaceWordMap(text, map) {
+    let o = text;
+    const keys = Object.keys(map).sort(function (a, b) { return b.length - a.length; });
+    keys.forEach(function (key) {
+      const re = new RegExp('\\b' + escapeRegExp(key) + '\\b', 'gi');
+      o = o.replace(re, map[key]);
+    });
+    return o;
+  }
+
+  function addVerbEthEndings(text, formality) {
+    if (formality < 4) return text;
+    return text.replace(/\b(he|she|it)\s+(\w+?)(ing|ed|es|s)?\b/gi, function (_m, sub, verb, end) {
+      if (/^(hath|doth|art|is|was|wast|shall|will)$/i.test(verb)) return _m;
+      if (end === 'ing' || end === 'ed') return _m;
+      if (/eth$/i.test(verb)) return _m;
+      return sub + ' ' + verb + 'eth';
+    });
+  }
+
+  function applyAncientScript(text) {
+    return text
+      .replace(/\bth\b/gi, 'þ')
+      .replace(/\bTh\b/g, 'Þ')
+      .replace(/\bthe\b/gi, 'þe');
+  }
+
   function toArchaic(text, style, opts) {
     const pronouns = opts.pronouns !== false;
     const verbs = opts.verbs !== false;
     const vocab = opts.vocab !== false;
-    let o = text;
-    if (pronouns || verbs) o = applyRules(o, PRONOUN);
-    if (vocab && (style === 'middle' || style === 'ancient')) o = applyRules(o, MIDDLE);
-    if (vocab && style === 'ancient') o = applyRules(o, ANCIENT);
-    if (style === 'simple') o = applyRules(o, PRONOUN.slice(0, 6));
-    return o;
+    const formality = typeof opts.formality === 'number' ? opts.formality : 3;
+
+    let o = expandContractions(String(text || '').trim());
+    if (!o) return '';
+
+    o = applyRules(o, PHRASE_TO_ARCHAIC);
+
+    if (vocab) o = replaceWordMap(o, VOCAB_EARLY);
+    if (vocab && (style === 'middle' || style === 'ancient')) o = replaceWordMap(o, VOCAB_MIDDLE);
+    if (vocab && style === 'ancient') o = replaceWordMap(o, VOCAB_ANCIENT);
+
+    if (pronouns || verbs) o = applyRules(o, PRONOUN_RULES);
+    if (style === 'simple') o = applyRules(o, PRONOUN_RULES.slice(0, 8));
+
+    if (verbs && formality >= 4) o = addVerbEthEndings(o, formality);
+
+    if (style === 'ancient' && vocab) o = applyAncientScript(o);
+
+    return o.replace(/\s{2,}/g, ' ').replace(/\s+([,.!?;:])/g, '$1').trim();
+  }
+
+  function toModern(text, style, opts) {
+    let o = String(text || '').trim();
+    if (!o) return '';
+
+    o = applyRules(o, PHRASE_TO_MODERN);
+    o = applyRules(o, MODERNIZE_RULES);
+
+    if (opts.vocab !== false) {
+      const allVocab = Object.assign({}, VOCAB_ANCIENT, VOCAB_MIDDLE, VOCAB_EARLY);
+      const inverse = {};
+      Object.keys(allVocab).forEach(function (k) {
+        const v = allVocab[k];
+        if (!inverse[v.toLowerCase()]) inverse[v.toLowerCase()] = k;
+      });
+      o = replaceWordMap(o, inverse);
+    }
+
+    return o.replace(/\s{2,}/g, ' ').replace(/\s+([,.!?;:])/g, '$1').trim();
+  }
+
+  function getHomeTranslateOpts() {
+    const styleSel = document.getElementById('style-select');
+    const formalityEl = document.getElementById('formalitySlider');
+    return {
+      style: styleSel ? styleSel.value : 'early',
+      formality: formalityEl ? parseInt(formalityEl.value, 10) || 3 : 3,
+      pronouns: document.getElementById('pronounToggle')?.classList.contains('active') !== false,
+      verbs: document.getElementById('verbToggle')?.classList.contains('active') !== false,
+      vocab: document.getElementById('vocabToggle')?.classList.contains('active') !== false,
+    };
   }
 
   const FANCY = {
@@ -484,30 +654,28 @@
     const text = inp.value.trim();
     if (!text) throw new Error('No text to translate. Upload a file or type text first.');
 
-    const styleSel = document.getElementById('style-select');
-    const style = styleSel ? styleSel.value : 'early';
+    const opts = getHomeTranslateOpts();
+    const flipped = document.body.dataset.homeFlipped === '1';
     const prev = btn ? btn.textContent : '';
     if (btn) {
       btn.disabled = true;
       btn.textContent = 'Translating…';
     }
     try {
-      const result = await translate(text, {
-        mode: 'archaic',
-        source: 'en',
-        target: 'ang',
-        style: style,
-        pronouns: document.getElementById('pronounToggle')?.classList.contains('active') !== false,
-        verbs: document.getElementById('verbToggle')?.classList.contains('active') !== false,
-        vocab: document.getElementById('vocabToggle')?.classList.contains('active') !== false,
-      });
+      let result;
+      if (flipped) {
+        result = toModern(text, opts.style, opts);
+      } else {
+        result = toArchaic(text, opts.style, opts);
+      }
       out.value = result;
       const copyBtn = document.getElementById('copyBtn');
       const downloadBtn = document.getElementById('downloadBtn');
       showOutActions(copyBtn, downloadBtn);
-      if (window.saveToHistory) window.saveToHistory(style, text, result);
-      const flipped = document.body.dataset.homeFlipped === '1';
-      await updateMeaningBlock(flipped ? out.value : text);
+      if (window.saveToHistory) {
+        window.saveToHistory(flipped ? 'modern' : opts.style, text, result);
+      }
+      await updateMeaningBlock(flipped ? result : text);
       return result;
     } catch (e) {
       out.value = '';
@@ -528,17 +696,10 @@
   async function getHomeTranslationText(text) {
     const trimmed = String(text || '').trim();
     if (!trimmed) throw new Error('No text to translate.');
-    const styleSel = document.getElementById('style-select');
-    const style = styleSel ? styleSel.value : 'early';
-    return translate(trimmed, {
-      mode: 'archaic',
-      source: 'en',
-      target: 'ang',
-      style: style,
-      pronouns: document.getElementById('pronounToggle')?.classList.contains('active') !== false,
-      verbs: document.getElementById('verbToggle')?.classList.contains('active') !== false,
-      vocab: document.getElementById('vocabToggle')?.classList.contains('active') !== false,
-    });
+    const opts = getHomeTranslateOpts();
+    const flipped = document.body.dataset.homeFlipped === '1';
+    if (flipped) return toModern(trimmed, opts.style, opts);
+    return toArchaic(trimmed, opts.style, opts);
   }
 
   window.getHomeTranslation = getHomeTranslationText;
