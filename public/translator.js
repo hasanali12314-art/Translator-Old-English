@@ -664,18 +664,18 @@
     try {
       let result;
       if (flipped) {
-        result = toModern(text, opts.style, opts);
-      } else {
         result = toArchaic(text, opts.style, opts);
+      } else {
+        result = toModern(text, opts.style, opts);
       }
       out.value = result;
       const copyBtn = document.getElementById('copyBtn');
       const downloadBtn = document.getElementById('downloadBtn');
       showOutActions(copyBtn, downloadBtn);
       if (window.saveToHistory) {
-        window.saveToHistory(flipped ? 'modern' : opts.style, text, result);
+        window.saveToHistory(flipped ? opts.style : 'modern', text, result);
       }
-      await updateMeaningBlock(flipped ? result : text);
+      await updateMeaningBlock(flipped ? text : result);
       return result;
     } catch (e) {
       out.value = '';
@@ -698,8 +698,8 @@
     if (!trimmed) throw new Error('No text to translate.');
     const opts = getHomeTranslateOpts();
     const flipped = document.body.dataset.homeFlipped === '1';
-    if (flipped) return toModern(trimmed, opts.style, opts);
-    return toArchaic(trimmed, opts.style, opts);
+    if (flipped) return toArchaic(trimmed, opts.style, opts);
+    return toModern(trimmed, opts.style, opts);
   }
 
   window.getHomeTranslation = getHomeTranslationText;
@@ -729,7 +729,7 @@
         return;
       }
       const flipped = document.body.dataset.homeFlipped === '1';
-      updateMeaningBlock(flipped ? out.value : inp.value).catch(function () {});
+      updateMeaningBlock(flipped ? inp.value : out.value).catch(function () {});
     });
 
     const copyBtn = document.getElementById('copyBtn');
