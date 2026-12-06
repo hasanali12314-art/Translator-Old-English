@@ -147,6 +147,9 @@ const orgLayoutSchema = {
   <meta name="twitter:image:alt" content={`${SITE_NAME} — ${ogTitle}`} />
   <link rel="image_src" href={ogImageUrl} />
   <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} Blog RSS`} href={`${SITE_URL}/rss.xml`} />
+  <!-- Google AdSense -->
+  <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7403449254877674"
+     crossorigin="anonymous"></script>
   <slot name="head" />
 </head>
 <body class:list={[{ 'is-home': isHome }]}>
