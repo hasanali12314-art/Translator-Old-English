@@ -4,6 +4,11 @@ const sections=[
   {title:'What Information Is Collected',content:'We collect two types of information. Information you provide: the text you enter into the translation tool is transmitted to our AI translation API to process your request and is not stored on our servers. Information collected automatically: browser type, device type, IP address, and referral source are collected anonymously for analytics purposes.'},
   {title:'How Local Browser Storage Is Used',content:'Translation history (your last 50 translations) is stored in your browser\'s local storage only — never sent to our servers. User preferences including selected style, translation direction, and advanced settings are also stored locally. Your theme preference (light or dark mode) is stored in local storage.'},
   {title:'Cookies and Tracking',content:'We use three types of cookies: Essential cookies required for the site to function correctly. Analytics cookies that collect anonymous usage data to help us improve the site. Advertising cookies placed by third-party ad networks to support the free service. You can manage cookies through your browser settings.'},
+  {title:'Advertising and Google AdSense',content:'We use Google AdSense to show ads that keep this site free. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google\'s use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and/or other sites on the internet. Other third-party vendors and ad networks may also use cookies to serve ads on this site. You can opt out of personalised advertising through Google\'s Ads Settings, or opt out of some third-party vendors\' use of cookies for personalised advertising at aboutads.info.',links:[
+    {label:'Google Ads Settings — opt out of personalised ads',href:'https://www.google.com/settings/ads'},
+    {label:'aboutads.info — opt out of third-party vendor cookies',href:'https://optout.aboutads.info/'},
+    {label:'How Google uses information from sites that use its services',href:'https://policies.google.com/technologies/partner-sites'},
+  ]},
   {title:'How Collected Information Is Used',content:'Information is used to: process and return your translations; improve the translation tools and site performance; display relevant advertising to support the free service; analyse anonymous usage patterns; detect and prevent technical issues; comply with legal obligations.'},
   {title:'Information Sharing',content:'We share data with: AI translation API providers to process your translation requests; analytics providers (anonymous data only); advertising networks to display ads; hosting providers to serve the website. We do not sell personal data. We may disclose information if required by law.'},
   {title:'Data Security',content:'We implement industry-standard security measures including HTTPS encryption for all data in transit. Translation text is not retained on our servers after processing. Local browser storage is under your control.'},
@@ -18,11 +23,11 @@ const sections=[
 <Layout title="Privacy Policy — Translator Old English" description="Privacy policy for Translator Old English. Learn how we collect, use, and protect your data." canonical="/privacy-policy/">
 <section class="hero-section"><div class="container">
   <h1 id="main-heading">Privacy <span class="gold-text">Policy</span></h1>
-  <p class="hero-sub">How we collect, use, and protect your information — last updated May 2024</p>
+  <p class="hero-sub">How we collect, use, and protect your information — last updated December 2026</p>
 </div></section>
 <section class="section"><div class="container" style="max-width:800px">
   <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:48px">This Privacy Policy explains how Translator Old English collects, uses, and protects information when you use our website and translation tools. By using the site, you agree to the practices described in this policy.</p>
-  {sections.map((s,i)=>(<div style="margin-bottom:36px">{i===0?<h2 style="margin-bottom:12px"><span style="color:var(--gold);margin-right:10px">{i+1}.</span>{s.title}</h2>:<h3 style="margin-bottom:12px"><span style="color:var(--gold);margin-right:10px">{i+1}.</span>{s.title}</h3>}<p style="color:var(--text-secondary);line-height:1.8">{s.content}</p></div>))}
+  {sections.map((s,i)=>(<div style="margin-bottom:36px">{i===0?<h2 style="margin-bottom:12px"><span style="color:var(--gold);margin-right:10px">{i+1}.</span>{s.title}</h2>:<h3 style="margin-bottom:12px"><span style="color:var(--gold);margin-right:10px">{i+1}.</span>{s.title}</h3>}<p style="color:var(--text-secondary);line-height:1.8">{s.content}</p>{s.links && <ul style="margin-top:12px;padding-left:20px;color:var(--text-secondary);line-height:1.8">{s.links.map((l)=>(<li><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a></li>))}</ul>}</div>))}
   <div class="divider"></div>
   <div style="display:flex;gap:16px;flex-wrap:wrap">
     <a href="/terms-and-conditions/" class="btn btn-outline">Terms & Conditions</a>
